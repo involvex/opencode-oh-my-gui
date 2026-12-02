@@ -237,11 +237,11 @@ export function HooksView(props: { session: MountedSession }) {
 					<For each={filtered()}>
 						{(e) => {
 							const isErr = matchesPreset(e, 'errors')
-							const quoteDetail = () => {
+							const attachQuote = () => {
 								const text = String(e.detail ?? '').trim()
-								if (!text) return
+								if (!text) return null
 								const composer = ctx.screen.current()?.composer
-								if (!composer?.quotable()) return
+								if (!composer?.quotable()) return null
 								const commentID = crypto.randomUUID()
 								composer.attach({
 									type: 'quote',
@@ -253,6 +253,21 @@ export function HooksView(props: { session: MountedSession }) {
 										subject: 'the Oh My GUI hooks log',
 									},
 								})
+								return { composer, commentID }
+							}
+							const quoteDetail = () => {
+								const attached = attachQuote()
+								if (!attached) return
+								attached.composer.focus(attached.commentID)
+							}
+							const sendQuote = () => {
+								const attached = attachQuote()
+								if (!attached) return
+								const { composer, commentID } = attached
+								if (composer.delivery()) {
+									composer.send(commentID)
+									return
+								}
 								composer.focus(commentID)
 							}
 							return (
@@ -283,14 +298,29 @@ export function HooksView(props: { session: MountedSession }) {
 											) : null}
 										</div>
 										<Show when={e.detail && ctx.screen.current()?.composer?.quotable()}>
-											<button
-												type="button"
-												class="oh-my-gui-btn"
-												style={{ 'font-size': '10px', padding: '1px 6px' }}
-												onClick={() => quoteDetail()}
-											>
-												{ctx.t('hooks.quote')}
-											</button>
+											<span style={{ display: 'inline-flex', gap: '4px' }}>
+												<button
+													type="button"
+													class="oh-my-gui-btn"
+													style={{ 'font-size': '10px', padding: '1px 6px' }}
+													onClick={() => quoteDetail()}
+												>
+													{ctx.t('hooks.quote')}
+												</button>
+												<button
+													type="button"
+													class="oh-my-gui-btn"
+													style={{ 'font-size': '10px', padding: '1px 6px' }}
+													title={
+														ctx.screen.current()?.composer?.delivery()
+															? ctx.t('hooks.quote.send')
+															: ctx.t('hooks.send')
+													}
+													onClick={() => sendQuote()}
+												>
+													{ctx.t('hooks.send')}
+												</button>
+											</span>
 										</Show>
 									</div>
 									<Show when={e.detail}>

@@ -31,10 +31,13 @@ import { sendCommit, useCommitChanges } from './commit'
 import { normalizeShellCode, runInTerminal } from './run-shell'
 import { formatTokens, readCompaction, readSessionUsage } from './usage'
 import {
+	activeAutomationCount,
+	fetchAutomationList,
 	fetchJobList,
 	isRunningStatus,
 	jobFromLive,
 	runningJobCount,
+	type AutomationRow,
 	type JobRow,
 } from './jobs-model'
 import {
@@ -442,6 +445,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 
 	/** Per-session listed jobs (for image/codemode pill counts and cross-session notify). */
 	const [listedBySession, setListedBySession] = createSignal<Record<string, JobRow[]>>({})
+	const [autosBySession, setAutosBySession] = createSignal<Record<string, AutomationRow[]>>({})
 	const seenJobs = new Map<string, Map<string, { label: string; kind: string }>>()
 	/** Whether the last notify pass treated this session as focused (had live background). */
 	const seenJobsFocused = new Map<string, boolean>()
@@ -449,21 +453,32 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 	const pollListedJobs = async () => {
 		const refs = ctx.sessions.list()
 		const next: Record<string, JobRow[]> = {}
+		const nextAutos: Record<string, AutomationRow[]> = {}
 		for (const ref of refs) {
 			try {
 				const client = (ref as any).server?.client
 				if (!client) continue
-				const { supported, rows } = await fetchJobList(client, ref.id, true)
+				const [{ supported, rows }, autos] = await Promise.all([
+					fetchJobList(client, ref.id, true),
+					fetchAutomationList(client, ref.id),
+				])
 				if (!supported) {
 					if (listedBySession()[ref.key]) next[ref.key] = listedBySession()[ref.key]
-					continue
+				} else {
+					next[ref.key] = rows
 				}
-				next[ref.key] = rows
+				if (!autos.supported) {
+					if (autosBySession()[ref.key]) nextAutos[ref.key] = autosBySession()[ref.key]
+				} else {
+					nextAutos[ref.key] = autos.rows
+				}
 			} catch {
 				if (listedBySession()[ref.key]) next[ref.key] = listedBySession()[ref.key]
+				if (autosBySession()[ref.key]) nextAutos[ref.key] = autosBySession()[ref.key]
 			}
 		}
 		setListedBySession(next)
+		setAutosBySession(nextAutos)
 	}
 
 	createEffect(() => {
@@ -555,10 +570,17 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 			const mounted = session as MountedSession
 			const listed = listedBySession()[mounted.key] ?? []
 			const count = runningJobCount(mounted.background ?? [], listed)
-			if (count <= 0) return undefined
+			const autos = activeAutomationCount(autosBySession()[mounted.key] ?? [])
+			if (count <= 0 && autos <= 0) return undefined
+			const label =
+				count > 0 && autos > 0
+					? ctx.t('pill.jobs.autos', { jobs: String(count), autos: String(autos) })
+					: autos > 0
+						? ctx.t('pill.jobs.autos.only', { count: String(autos) })
+						: `${count} ${ctx.t('pill.jobs')}`
 			return {
-				label: `${count} ${ctx.t('pill.jobs')}`,
-				icon: ctx.icons.jobs,
+				label,
+				icon: autos > 0 && count <= 0 ? ('clock' as const) : ctx.icons.jobs,
 				tone: 'warning' as const,
 				title: ctx.t('pill.jobs.title'),
 				run: () => open(session as any, 'jobs'),
@@ -618,7 +640,7 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 			if (count <= 0) return undefined
 			return {
 				label: `${count} ${ctx.t('pill.waiting')}`,
-				icon: ctx.icons.waiting,
+				icon: 'clock' as const,
 				tone: 'warning' as const,
 				title: ctx.t('pill.waiting.title'),
 				run: () => {
@@ -642,6 +664,31 @@ export const setup: Plugin.Setup<typeof definition> = (ctx) => {
 					open(session, tab)
 				}}
 			/>
+		),
+	})
+
+	ctx.add(Slot, {
+		at: 'session.location.menu',
+		order: 20,
+		render: (input) => (
+			<>
+				<ui.MenuSeparator />
+				<ui.MenuItem
+					label={ctx.t('location.menu.context')}
+					icon={panelIcon}
+					onSelect={() => open(input.session, 'context')}
+				/>
+				<ui.MenuItem
+					label={ctx.t('location.menu.jobs')}
+					icon={ctx.icons.jobs}
+					onSelect={() => open(input.session, 'jobs')}
+				/>
+				<ui.MenuItem
+					label={ctx.t('location.menu.stats')}
+					icon="window-analytics"
+					onSelect={() => open(input.session, 'stats')}
+				/>
+			</>
 		),
 	})
 

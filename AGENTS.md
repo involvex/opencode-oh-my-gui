@@ -48,16 +48,18 @@ dist/gui-experimental.cjs
 
 ## Current work
 
-Shipped **0.10.0**: header status `Slot`, `TitlebarItem` toggle, animated status icons.
+Shipped **0.11.0**: `@opencode/plugin` 2.4.3, `session.location.menu` Slot, Jobs automations strip + pill badge, hooks quote `composer.send`, `clock` waiting icon.
 
 ## Learned preferences
 
 - Prefer completing in-flight GUI features before new themes/panels.
+- Hold `solid-js` 2.x, `typescript` 7.x, and `effect` 4.2 until OpenCode Desktop host pins them.
 
 ## Learned workspace facts
 
 - Repo: https://github.com/involvex/opencode-oh-my-gui
-- Package: `@involvex/oh-my-gui` (npm 0.10.0+)
+- Package: `@involvex/oh-my-gui` (npm 0.11.0+)
+- OpenCode host still pins `effect@4.1.0` and Solid 1.9; GUI peers must stay on that line.
 
 ## Plugin Architecture (V2)
 

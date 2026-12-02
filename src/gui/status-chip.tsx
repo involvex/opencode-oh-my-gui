@@ -33,7 +33,7 @@ export function StatusChip(props: {
 
 	const primaryIcon = () => {
 		if (compacting()) return ctx.icons.compacting
-		if (hasWaiting()) return ctx.icons.waiting
+		if (hasWaiting()) return 'clock' as const
 		if (hasJobs()) return ctx.icons.jobs
 		return ctx.icons.panel
 	}
@@ -90,7 +90,7 @@ export function StatusChip(props: {
 				</Show>
 				<Show when={hasWaiting()}>
 					<span style={{ display: 'inline-flex', 'align-items': 'center', gap: '3px' }}>
-						<ui.Icon name={ctx.icons.waiting} size="small" />
+						<ui.Icon name="clock" size="small" />
 						{ctx.t('slot.status.waiting', { count: String(waiting()) })}
 					</span>
 				</Show>

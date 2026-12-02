@@ -4,7 +4,7 @@ OpenCode Desktop session dashboard: live context, agents, hooks, jobs, workspace
 
 Built with the experimental [GUI plugin SDK](https://opencode.ai/docs/build/plugins/gui/) (`./gui-experimental`).
 
-**Requires OpenCode Desktop / `@opencode/plugin` ≥ 2.3.2.**
+**Requires OpenCode Desktop / `@opencode/plugin` ≥ 2.4.3.**
 
 ## Installation
 
@@ -55,6 +55,7 @@ Contributions follow the Desktop GUI registries from the [GUI docs](https://open
 | **View → Toggle Oh My GUI** | Native menubar (main process)                            |
 | Titlebar pill               | **Oh My GUI** — pressed while the panel is open          |
 | Session header chip         | Compact ctx % / waiting / jobs; click opens matching tab |
+| Project location menu       | Quick open Context / Jobs / Stats                        |
 | Panel tab strip end         | Icon button toggles the panel                            |
 
 Tabs: **Context**, **Agents**, **Hooks**, **Jobs**, **Stats**, **Info**. Auto-open on new session tabs is on by default (Settings → Oh My GUI).
@@ -65,8 +66,8 @@ Tabs: **Context**, **Agents**, **Hooks**, **Jobs**, **Stats**, **Info**. Auto-op
 | ------- | ------------------------------------------------------------------------------------------- |
 | Context | Live tokens, cost, and window from the session store; **Compacting…** uses an animated icon |
 | Commit  | Uncommitted changes in the session repo — click sends `/commit`                             |
-| Jobs    | Background shell / subagent / image / codemode work (animated icon)                         |
-| Waiting | Permissions, forms, or stranded / queued prompts (animated icon)                            |
+| Jobs    | Background shell / subagent / image / codemode work, plus active automation count           |
+| Waiting | Permissions, forms, or stranded / queued prompts (`clock` icon)                             |
 
 ### Themes
 
@@ -89,13 +90,13 @@ Tabs: **Context**, **Agents**, **Hooks**, **Jobs**, **Stats**, **Info**. Auto-op
 
 ## What’s in the dashboard
 
-**Context & jobs** — Context pill and Context header use the Desktop session store (`lastAssistantWithUsage`, model limits, `session.cost`), same source as the app header. Provider tokens include cache read and cache write. Compaction progress and summary cost show while / after a summary. Jobs list live `session.background` work and, when available, `experimental.job.list` history. Optional desktop notifications when a watched job finishes (including unfocused sessions).
+**Context & jobs** — Context pill and Context header use the Desktop session store (`lastAssistantWithUsage`, model limits, `session.cost`), same source as the app header. Provider tokens include cache read and cache write. Compaction progress and summary cost show while / after a summary. Jobs list live `session.background` work and, when available, `experimental.job.list` history, plus session automations via `experimental.automation.list` (pause / resume / delete). Optional desktop notifications when a watched job finishes (including unfocused sessions).
 
 **Live store (Info / Agents)** — Branch from `location.vcs`, MCP from `location.mcp.server`, children from `session.family`, goal from `opencode.goal` when that plugin is present. **Provider allowance** on Context when `location.usage.limits` reports OpenCode Go meters or Console budgets. Hook log keeps tools, forks, compaction, and shell start/end (no catch-all `event:*` flood).
 
 **Workspace stats** — Stats tab calls `session.stats` (fallback `experimental.session.stats`) for Today / 7 days / 30 days with tool detail: session and prompt counts, cost, tokens, models, tools, activity. Workspace-scoped (optionally filtered by project), not a per-session store read.
 
-**Other** — Quote a hook row into the composer; fork parent with **Open** on Info; Waiting pill focuses the Info waiting list.
+**Other** — Quote a hook row into the composer, or **Send** it with `composer.send` when delivery is available; fork parent with **Open** on Info; Waiting pill focuses the Info waiting list.
 
 ## Development
 

@@ -49,11 +49,23 @@ export function statusColor(
 ) {
 	const s = status.toLowerCase()
 	if (s === 'error' || s === 'failed') return palette.error
-	if (s === 'running' || s === 'pending' || s === 'timeout') return palette.warning
-	if (s === 'completed' || s === 'succeeded' || s === 'cancelled') {
-		return s === 'cancelled' ? palette.muted : palette.success
+	if (s === 'running' || s === 'pending' || s === 'timeout' || s === 'active') {
+		return palette.warning
 	}
+	if (s === 'completed' || s === 'succeeded' || s === 'done') return palette.success
+	if (s === 'cancelled' || s === 'paused') return palette.muted
 	return palette.muted
+}
+
+export function dueLabel(at?: number) {
+	if (!at || !Number.isFinite(at)) return ''
+	const ms = at - Date.now()
+	if (ms <= 0) return 'due'
+	const sec = Math.floor(ms / 1000)
+	if (sec < 60) return `in ${sec}s`
+	if (sec < 3600) return `in ${Math.floor(sec / 60)}m`
+	if (sec < 86400) return `in ${Math.floor(sec / 3600)}h`
+	return `in ${Math.floor(sec / 86400)}d`
 }
 
 export function jobFromLive(
@@ -153,4 +165,86 @@ export async function fetchJobList(
 		.map((j: any) => jobFromList(j, sessionID))
 		.filter((r: JobRow | null): r is JobRow => !!r)
 	return { supported: true, rows }
+}
+
+export type AutomationStatus = 'active' | 'paused' | 'done' | string
+
+export type AutomationRow = {
+	id: string
+	name: string
+	status: AutomationStatus
+	triggerLabel: string
+	sessionID?: string
+	runCount: number
+	nextDueAt?: number
+	lastRunAt?: number
+	lastOutcome?: string
+}
+
+export function triggerLabel(trigger: any): string {
+	if (!trigger || typeof trigger !== 'object') return 'unknown'
+	const type = String(trigger.type ?? '')
+	if (type === 'at') return `at ${String(trigger.at ?? '')}`
+	if (type === 'every') return `every ${String(trigger.every ?? '')}`
+	if (type === 'cron') return `cron ${String(trigger.cron ?? '')}`
+	if (type === 'event') {
+		const server = String(trigger.server ?? '')
+		const event = String(trigger.event ?? '')
+		return `event ${server}${server && event ? '/' : ''}${event}`
+	}
+	return type || 'unknown'
+}
+
+export function automationFromList(a: any): AutomationRow | null {
+	const id = String(a?.id ?? '')
+	if (!id) return null
+	return {
+		id,
+		name: String(a?.name ?? id),
+		status: String(a?.status ?? 'unknown'),
+		triggerLabel: triggerLabel(a?.trigger),
+		sessionID: a?.sessionID ? String(a.sessionID) : undefined,
+		runCount: typeof a?.runCount === 'number' ? a.runCount : 0,
+		nextDueAt: typeof a?.nextDueAt === 'number' ? a.nextDueAt : undefined,
+		lastRunAt: typeof a?.lastRunAt === 'number' ? a.lastRunAt : undefined,
+		lastOutcome: a?.lastOutcome ? String(a.lastOutcome) : undefined,
+	}
+}
+
+export function activeAutomationCount(rows: readonly AutomationRow[]): number {
+	return rows.filter((r) => String(r.status).toLowerCase() === 'active').length
+}
+
+export async function fetchAutomationList(
+	client: any,
+	sessionID: string,
+): Promise<{ supported: boolean; rows: AutomationRow[] }> {
+	const list = client?.experimental?.automation?.list
+	if (typeof list !== 'function') {
+		return { supported: false, rows: [] }
+	}
+	const res = await list.call(client.experimental.automation, { sessionID })
+	const items = Array.isArray(res) ? res : Array.isArray(res?.data) ? res.data : []
+	const rows = items
+		.map((a: any) => automationFromList(a))
+		.filter((r: AutomationRow | null): r is AutomationRow => !!r)
+	return { supported: true, rows }
+}
+
+export async function pauseAutomation(client: any, automationID: string): Promise<void> {
+	const pause = client?.experimental?.automation?.pause
+	if (typeof pause !== 'function') throw new Error('automation.pause unavailable')
+	await pause.call(client.experimental.automation, { automationID })
+}
+
+export async function resumeAutomation(client: any, automationID: string): Promise<void> {
+	const resume = client?.experimental?.automation?.resume
+	if (typeof resume !== 'function') throw new Error('automation.resume unavailable')
+	await resume.call(client.experimental.automation, { automationID })
+}
+
+export async function deleteAutomation(client: any, automationID: string): Promise<void> {
+	const del = client?.experimental?.automation?.delete
+	if (typeof del !== 'function') throw new Error('automation.delete unavailable')
+	await del.call(client.experimental.automation, { automationID })
 }
