@@ -48,7 +48,7 @@ dist/gui-experimental.cjs
 
 ## Current work
 
-Aligned deps to OpenCode **2.4.5** (`@opencode/plugin` ^2.4.5, `@opentui/*` 0.9.13, `solid-js` pinned `1.9.19`). Jobs automations: **Run now** for active timer triggers when `experimental.automation.run` exists. Package still **0.11.0** until publish.
+Shipped **0.12.0**: OpenCode **2.4.5** deps (`@opencode/plugin` ^2.4.5, `@opentui/*` 0.9.13, `solid-js` pinned `1.9.19`), Jobs **Run now** for active timer automations when `experimental.automation.run` exists.
 
 ## Learned preferences
 
@@ -58,7 +58,7 @@ Aligned deps to OpenCode **2.4.5** (`@opencode/plugin` ^2.4.5, `@opentui/*` 0.9.
 ## Learned workspace facts
 
 - Repo: https://github.com/involvex/opencode-oh-my-gui
-- Package: `@involvex/oh-my-gui` (npm 0.11.0+)
+- Package: `@involvex/oh-my-gui` (npm 0.12.0+)
 - OpenCode host still pins `effect@4.1.0` and Solid 1.9; GUI peers must stay on that line.
 
 ## Plugin Architecture (V2)

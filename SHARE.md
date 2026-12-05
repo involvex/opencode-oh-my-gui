@@ -6,7 +6,7 @@
 
 ---
 
-**@involvex/oh-my-gui@0.11.0** — Desktop session dashboard for OpenCode
+**@involvex/oh-my-gui@0.12.0** — Desktop session dashboard for OpenCode
 
 Side panel for Context / Agents / Hooks / Jobs / Stats / Info, composer pills (context, commit, jobs, waiting), session header status chip, project-menu quick links, automations on the Jobs tab, titlebar toggle, four Appearance themes (including **Oh My GUI Hacker** / AMOLED), Run-in-terminal on shell fences, and View / Help menu items. Built with the experimental GUI plugin SDK (`Panel`, `ComposerPill`, `Slot`, `TitlebarItem`, `Theme`, `CodeBlockAction`, `SettingsPage`, `MenubarItem`).
 
