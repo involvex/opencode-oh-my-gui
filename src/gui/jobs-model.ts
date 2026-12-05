@@ -169,16 +169,29 @@ export async function fetchJobList(
 
 export type AutomationStatus = 'active' | 'paused' | 'done' | string
 
+export type AutomationTriggerType = 'at' | 'every' | 'cron' | 'event' | string
+
 export type AutomationRow = {
 	id: string
 	name: string
 	status: AutomationStatus
+	triggerType: AutomationTriggerType
 	triggerLabel: string
 	sessionID?: string
 	runCount: number
 	nextDueAt?: number
 	lastRunAt?: number
 	lastOutcome?: string
+}
+
+const TIMER_TRIGGER_TYPES = new Set(['at', 'every', 'cron'])
+
+export function isTimerAutomation(row: AutomationRow): boolean {
+	return TIMER_TRIGGER_TYPES.has(String(row.triggerType).toLowerCase())
+}
+
+export function canRunAutomation(client: any): boolean {
+	return typeof client?.experimental?.automation?.run === 'function'
 }
 
 export function triggerLabel(trigger: any): string {
@@ -198,11 +211,13 @@ export function triggerLabel(trigger: any): string {
 export function automationFromList(a: any): AutomationRow | null {
 	const id = String(a?.id ?? '')
 	if (!id) return null
+	const trigger = a?.trigger
 	return {
 		id,
 		name: String(a?.name ?? id),
 		status: String(a?.status ?? 'unknown'),
-		triggerLabel: triggerLabel(a?.trigger),
+		triggerType: String(trigger?.type ?? ''),
+		triggerLabel: triggerLabel(trigger),
 		sessionID: a?.sessionID ? String(a.sessionID) : undefined,
 		runCount: typeof a?.runCount === 'number' ? a.runCount : 0,
 		nextDueAt: typeof a?.nextDueAt === 'number' ? a.nextDueAt : undefined,
@@ -229,6 +244,12 @@ export async function fetchAutomationList(
 		.map((a: any) => automationFromList(a))
 		.filter((r: AutomationRow | null): r is AutomationRow => !!r)
 	return { supported: true, rows }
+}
+
+export async function runAutomation(client: any, automationID: string): Promise<void> {
+	const run = client?.experimental?.automation?.run
+	if (typeof run !== 'function') throw new Error('automation.run unavailable')
+	await run.call(client.experimental.automation, { automationID })
 }
 
 export async function pauseAutomation(client: any, automationID: string): Promise<void> {

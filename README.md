@@ -90,7 +90,7 @@ Tabs: **Context**, **Agents**, **Hooks**, **Jobs**, **Stats**, **Info**. Auto-op
 
 ## What’s in the dashboard
 
-**Context & jobs** — Context pill and Context header use the Desktop session store (`lastAssistantWithUsage`, model limits, `session.cost`), same source as the app header. Provider tokens include cache read and cache write. Compaction progress and summary cost show while / after a summary. Jobs list live `session.background` work and, when available, `experimental.job.list` history, plus session automations via `experimental.automation.list` (pause / resume / delete). Optional desktop notifications when a watched job finishes (including unfocused sessions).
+**Context & jobs** — Context pill and Context header use the Desktop session store (`lastAssistantWithUsage`, model limits, `session.cost`), same source as the app header. Provider tokens include cache read and cache write. Compaction progress and summary cost show while / after a summary. Jobs list live `session.background` work and, when available, `experimental.job.list` history, plus session automations via `experimental.automation.list` (pause / resume / delete; **Run now** for active timer automations when `experimental.automation.run` is available). Optional desktop notifications when a watched job finishes (including unfocused sessions).
 
 **Live store (Info / Agents)** — Branch from `location.vcs`, MCP from `location.mcp.server`, children from `session.family`, goal from `opencode.goal` when that plugin is present. **Provider allowance** on Context when `location.usage.limits` reports OpenCode Go meters or Console budgets. Hook log keeps tools, forks, compaction, and shell start/end (no catch-all `event:*` flood).
 

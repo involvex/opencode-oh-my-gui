@@ -48,7 +48,7 @@ dist/gui-experimental.cjs
 
 ## Current work
 
-Shipped **0.11.0**: `@opencode/plugin` 2.4.3, `session.location.menu` Slot, Jobs automations strip + pill badge, hooks quote `composer.send`, `clock` waiting icon.
+Aligned deps to OpenCode **2.4.5** (`@opencode/plugin` ^2.4.5, `@opentui/*` 0.9.13, `solid-js` pinned `1.9.19`). Jobs automations: **Run now** for active timer triggers when `experimental.automation.run` exists. Package still **0.11.0** until publish.
 
 ## Learned preferences
 

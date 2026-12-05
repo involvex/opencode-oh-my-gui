@@ -7,13 +7,16 @@ import { createSessionPoll } from './poll'
 import { tok } from './tokens'
 import {
 	ageLabel,
+	canRunAutomation,
 	deleteAutomation,
 	dueLabel,
 	fetchAutomationList,
 	fetchJobList,
+	isTimerAutomation,
 	jobFromLive,
 	pauseAutomation,
 	resumeAutomation,
+	runAutomation,
 	statusColor,
 	type AutomationRow,
 	type JobRow,
@@ -30,6 +33,7 @@ export function JobsView(props: { session: MountedSession }) {
 	const [refreshing, setRefreshing] = createSignal(false)
 	const [listSupported, setListSupported] = createSignal(true)
 	const [autosSupported, setAutosSupported] = createSignal(true)
+	const [runSupported, setRunSupported] = createSignal(false)
 	const [busyId, setBusyId] = createSignal('')
 
 	const live = (): JobRow[] => {
@@ -56,6 +60,7 @@ export function JobsView(props: { session: MountedSession }) {
 			setHistory(rows)
 			setAutosSupported(autos.supported)
 			setAutomations(autos.rows)
+			setRunSupported(canRunAutomation(client))
 			setError('')
 			setFailures(0)
 			setLastOk(new Date().toISOString())
@@ -81,6 +86,7 @@ export function JobsView(props: { session: MountedSession }) {
 			setError('')
 			setFailures(0)
 			setLastOk('')
+			setRunSupported(false)
 			setBusyId('')
 		},
 		intervalMs: () => Number((ctx.stores.prefs.value as any).pollMs) || 5000,
@@ -102,12 +108,13 @@ export function JobsView(props: { session: MountedSession }) {
 	const runningCount = () =>
 		merged().filter((r) => r.displayStatus.toLowerCase() === 'running').length
 
-	const runAuto = async (id: string, action: 'pause' | 'resume' | 'delete') => {
+	const runAuto = async (id: string, action: 'run' | 'pause' | 'resume' | 'delete') => {
 		const client = clientOf()
 		if (!client || busyId()) return
 		setBusyId(id)
 		try {
-			if (action === 'pause') await pauseAutomation(client, id)
+			if (action === 'run') await runAutomation(client, id)
+			else if (action === 'pause') await pauseAutomation(client, id)
 			else if (action === 'resume') await resumeAutomation(client, id)
 			else await deleteAutomation(client, id)
 			await refreshNow(props.session.id, () => false)
@@ -217,6 +224,17 @@ export function JobsView(props: { session: MountedSession }) {
 					{p.row.lastOutcome ? ` · ${p.row.lastOutcome}` : ''}
 				</div>
 				<div style={{ display: 'flex', gap: '6px', 'flex-wrap': 'wrap' }}>
+					<Show when={status() === 'active' && runSupported() && isTimerAutomation(p.row)}>
+						<button
+							type="button"
+							class="oh-my-gui-btn"
+							disabled={busy()}
+							style={{ 'font-size': '11px', padding: '1px 6px' }}
+							onClick={() => void runAuto(p.row.id, 'run')}
+						>
+							{ctx.t('jobs.automations.run')}
+						</button>
+					</Show>
 					<Show when={status() === 'active'}>
 						<button
 							type="button"

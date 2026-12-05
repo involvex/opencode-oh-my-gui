@@ -128,6 +128,7 @@ export const definition = Plugin.define({
 			'jobs.automations': 'Automations',
 			'jobs.automations.none': 'No automations for this session.',
 			'jobs.automations.unsupported': 'Automations unavailable on this server.',
+			'jobs.automations.run': 'Run now',
 			'jobs.automations.pause': 'Pause',
 			'jobs.automations.resume': 'Resume',
 			'jobs.automations.delete': 'Delete',
