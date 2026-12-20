@@ -33,7 +33,7 @@
 		"effect": "$effect"
 	},
 	"dependencies": {
-		"@opencode/plugin": "^2.4.5",
+		"@opencode/plugin": "2.6.6",
 		"effect": "^4.2.0"
 	},
 	"devDependencies": {
