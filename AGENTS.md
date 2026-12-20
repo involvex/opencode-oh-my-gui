@@ -1,31 +1,36 @@
 # AGENTS.md
 
-OpenCode V2 plugin: server hooks + Desktop GUI (`./gui-experimental`).
+OpenCode V2 plugin: server hooks + native Rune desktop UI (`gui/`, resolved via the `./gui-experimental` export).
 V2 uses `@opencode/plugin` with `Plugin.define({ id, setup(ctx) })`.
 
 ## Commands
 
 - `bun install` — deps
-- `bun run build:gui` / `bun run dev:gui` — Vite GUI bundle → `dist/gui-experimental.cjs`
 - `bun typecheck` — `tsc --noEmit`
 - `bun run verify` — format + lint:fix + check
 - `bun run setup` / `bun run unregister` — global `file:///` plugin registration
 - `bun dev` — OpenCode CLI with server plugin from source
+- `opencode-desktop --plugin-dir ./gui` — try the desktop UI from source (no build step)
 
 ## Layout
 
 ```
 src/
   index.ts           # Server plugin (hooks + DashboardRpc)
-  gui.tsx            # Desktop GUI entry (setup + main)
-  gui/
-    definition.ts    # stores, i18n
-    window.tsx       # Panel, pills, themes, settings, commands
-    main.ts          # MenubarItem (View / Help)
-    *.tsx            # tab views
-docs/images/         # README screenshots
+  options.ts         # Plugin options (hostname/port/url/contributeServer)
+  rpc.ts             # DashboardRpc contract
+gui/                 # Rune desktop UI (plugin id oh-my-rune, contract 1.22)
+  plugin.toml
+  init.js            # window half: panel, settings, themes, command
+  panel.js           # tab strip + Agents/Hooks/Info
+  context.js         # Context tab (usage / breakdown / health)
+  jobs.js            # Jobs tab (REST: job list + automations)
+  stats.js           # Stats tab (REST: session stats)
+  themes.js          # AddTheme ports of the Oh My GUI themes
+  rpc.js             # DashboardRpc HTTP helper
+  format.js
+  locales/en.json
 SHARE.md             # Discord community-projects draft (unposted)
-dist/gui-experimental.cjs
 ```
 
 ## Documentation
@@ -43,23 +48,26 @@ dist/gui-experimental.cjs
 ## Gotchas
 
 - Desktop loads `opencode.json(c)` only (not `cli.json`).
-- GUI must be prebuilt CommonJS via `@opencode/plugin/gui/vite`; import shared modules only.
+- `gui/` is loaded directly (Psychoscript, no build); the `./gui-experimental` export points at `gui/plugin.toml` (Rune only, no dual export).
+- `AddPanel` uses `launcher: false` (like built-in terminal): the `session.panel` menu item is the single + / new-tab row, otherwise Oh My GUI is listed twice.
+- Jobs/Stats call the OpenCode REST API directly (`Server.RequestAsync`); REST returns `{ data }`, not the RPC `{ output }` envelope.
 - After feature commits on `main`, bump + `npm publish` before Discord/`@latest` posts.
 
 ## Current work
 
-Shipped **0.12.0**: OpenCode **2.4.5** deps (`@opencode/plugin` ^2.4.5, `@opentui/*` 0.9.13, `solid-js` pinned `1.9.19`), Jobs **Run now** for active timer automations when `experimental.automation.run` exists.
+Shipped **0.13.0**: monorepo move — Rune desktop UI (`oh-my-rune` 0.0.3) lives in `gui/` and ships with the package; Electron bundle (`src/gui*`, Vite, `@opentui/*`, `solid-js`, `electron`) removed.
 
 ## Learned preferences
 
 - Prefer completing in-flight GUI features before new themes/panels.
-- Hold `solid-js` 2.x, `typescript` 7.x, and `effect` 4.2 until OpenCode Desktop host pins them.
+- Hold `typescript` 7.x and `effect` 4.2 until the OpenCode host pins them.
 
 ## Learned workspace facts
 
 - Repo: https://github.com/involvex/opencode-oh-my-gui
-- Package: `@involvex/oh-my-gui` (npm 0.12.0+)
-- OpenCode host still pins `effect@4.1.0` and Solid 1.9; GUI peers must stay on that line.
+- Package: `@involvex/oh-my-gui` (npm 0.13.0+)
+- Desktop UI keeps plugin id `oh-my-rune` so existing user stores/settings survive the move.
+- Former standalone repo: https://github.com/involvex/oh-my-rune (deprecated by the move).
 
 ## Plugin Architecture (V2)
 

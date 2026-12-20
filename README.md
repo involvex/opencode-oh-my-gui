@@ -1,10 +1,10 @@
 # @involvex/oh-my-gui
 
-OpenCode Desktop session dashboard: live context, agents, hooks, jobs, workspace stats, and info — plus composer pills, Appearance themes, and native View / Help menu items.
+OpenCode server plugin with native Rune desktop UI: session dashboard (context, agents, hooks, jobs, stats, info), Appearance themes, and a panel toggle command.
 
-Built with the experimental [GUI plugin SDK](https://opencode.ai/docs/build/plugins/gui/) (`./gui-experimental`).
+The desktop UI lives in `gui/` (Rune Psychoscript plugin, id `oh-my-rune`) and is resolved from this package via the `./gui-experimental` export — one install delivers the server plugin and the desktop UI together. No separate UI install, no build step.
 
-**Requires OpenCode Desktop / `@opencode/plugin` ≥ 2.4.3.**
+**Requires OpenCode Desktop (native/Rune build) / `@opencode/plugin` ≥ 2.4.3.**
 
 ## Installation
 
@@ -33,93 +33,75 @@ Installs deps if needed, then adds this package to `~/.config/opencode/opencode.
 bun run unregister
 ```
 
-## Screenshots
+## Desktop UI (Rune)
 
-![Oh My GUI side panel — Context tab with live usage](docs/images/panel-stats.png)
-
-![Appearance → Theme set to Oh My GUI Hacker](docs/images/pills-themes.png)
-
-## GUI surfaces
-
-Contributions follow the Desktop GUI registries from the [GUI docs](https://opencode.ai/docs/build/plugins/gui/).
+The `gui/` folder is a Rune window-half plugin (`plugin.toml`, id `oh-my-rune`, contract 1.22) loaded directly from this package — no build step. See the [plugin guide](https://github.com/anomalyco/opencode/blob/dev/packages/desktop/crates/opencode-plugin-spec/docs/writing-a-plugin.md).
 
 ### Side panel
 
-`Panel` with `region: "side"` (default width 380px; drag the divider to resize).
+Side panel (default width 380px) with tab strip: **Context**, **Agents**, **Hooks**, **Jobs**, **Stats**, **Info**. Auto-open on new session tabs is on by default (Settings → Oh My Rune).
 
-| Open with                   | Notes                                                    |
-| --------------------------- | -------------------------------------------------------- |
-| Session panel menu          | **Oh My GUI**                                            |
-| `Ctrl+\``                   | Toggle                                                   |
-| `/omg`                      | Slash command                                            |
-| **View → Toggle Oh My GUI** | Native menubar (main process)                            |
-| Titlebar pill               | **Oh My GUI** — pressed while the panel is open          |
-| Session header chip         | Compact ctx % / waiting / jobs; click opens matching tab |
-| Project location menu       | Quick open Context / Jobs / Stats                        |
-| Panel tab strip end         | Icon button toggles the panel                            |
-
-Tabs: **Context**, **Agents**, **Hooks**, **Jobs**, **Stats**, **Info**. Auto-open on new session tabs is on by default (Settings → Oh My GUI).
-
-### Composer pills
-
-| Pill    | When                                                                                        |
-| ------- | ------------------------------------------------------------------------------------------- |
-| Context | Live tokens, cost, and window from the session store; **Compacting…** uses an animated icon |
-| Commit  | Uncommitted changes in the session repo — click sends `/commit`                             |
-| Jobs    | Background shell / subagent / image / codemode work, plus active automation count           |
-| Waiting | Permissions, forms, or stranded / queued prompts (`clock` icon)                             |
+| Open with          | Notes                        |
+| ------------------ | ---------------------------- |
+| Session panel menu | **Oh My GUI** (single entry) |
+| `Mod+Shift+G`      | Toggle                       |
+| `/omg`             | Slash command                |
 
 ### Themes
 
-`Theme` entries in **Settings → Appearance → Theme** (desktop theme schema `https://opencode.ai/desktop-theme.json`):
+`AddTheme` entries in **Settings → Appearance**:
 
-- **Oh My GUI**
-- **Oh My GUI Dawn**
-- **Oh My GUI Hacker**
-- **Oh My GUI Hacker AMOLED**
+- **oh-my-rune: Oh My GUI**
+- **oh-my-rune: Dawn**
+- **oh-my-rune: Hacker**
+- **oh-my-rune: Hacker AMOLED**
 
-### Code block action
+### Settings
 
-**Run in terminal** on `sh` / `bash` / `powershell` / `cmd` fences (`CodeBlockAction`).
+**Settings → Oh My Rune** — tab visibility, Stats range (Today / 7d / 30d), and auto-open on new sessions.
 
-### Settings and app menu
+### Not ported (Electron-only)
 
-- **Settings → Oh My GUI** — tabs, pills, notifications, poll interval, context warning threshold, auto-open.
-- **View** — toggle panel and jump to each tab.
-- **Help → Copy Oh My GUI Diagnostics** — sanitized store snapshot for support.
+Composer pills, titlebar item, session header chip, location menu, View/Help menu, code-block action, copy-diagnostics, allowance meters, and compaction detail never left the old Electron bundle and have no Rune equivalent wired yet.
 
 ## What’s in the dashboard
 
-**Context & jobs** — Context pill and Context header use the Desktop session store (`lastAssistantWithUsage`, model limits, `session.cost`), same source as the app header. Provider tokens include cache read and cache write. Compaction progress and summary cost show while / after a summary. Jobs list live `session.background` work and, when available, `experimental.job.list` history, plus session automations via `experimental.automation.list` (pause / resume / delete; **Run now** for active timer automations when `experimental.automation.run` is available). Optional desktop notifications when a watched job finishes (including unfocused sessions).
+**Context** — Live usage bar from the desktop session store when available, plus the token breakdown estimate, provider tokens, and session health from this package's `DashboardRpc` (`overview`, `context`, `health`).
 
-**Live store (Info / Agents)** — Branch from `location.vcs`, MCP from `location.mcp.server`, children from `session.family`, goal from `opencode.goal` when that plugin is present. **Provider allowance** on Context when `location.usage.limits` reports OpenCode Go meters or Console budgets. Hook log keeps tools, forks, compaction, and shell start/end (no catch-all `event:*` flood).
+**Jobs** — Live `background` tasks plus history from `GET /api/experimental/job`, and automations from `GET /api/experimental/automation` with **Run now** / Pause / Resume / Delete. Called over the OpenCode REST API directly, so no server changes are needed.
 
-**Workspace stats** — Stats tab calls `session.stats` (fallback `experimental.session.stats`) for Today / 7 days / 30 days with tool detail: session and prompt counts, cost, tokens, models, tools, activity. Workspace-scoped (optionally filtered by project), not a per-session store read.
+**Workspace stats** — Stats tab calls `GET /api/experimental/session/stats` for Today / 7 days / 30 days with tool detail: sessions, prompts, steps, cost, tokens, models, tools, activity.
 
-**Other** — Quote a hook row into the composer, or **Send** it with `composer.send` when delivery is available; fork parent with **Open** on Info; Waiting pill focuses the Info waiting list.
+**Other** — Agents, Hooks (tool/fork/compaction/shell log), and Info (overview + health) read the `DashboardRpc` methods registered by the server half in `src/index.ts`.
 
 ## Development
 
 ```bash
 bun install
-bun run build:gui    # emits dist/gui-experimental.cjs (required for Desktop)
-bun run dev:gui      # vite build --watch; Desktop reloads the GUI
 bun typecheck
 bun dev              # OpenCode CLI with the server plugin from source
 ```
+
+To try the desktop UI from source: `opencode-desktop --plugin-dir ./gui`. Installed for every launch via the plugins folder; first run asks for trust.
 
 ### Layout
 
 ```
 src/
   index.ts           # Server plugin (hooks + DashboardRpc)
-  gui.tsx            # Desktop GUI entry (setup + main)
-  gui/
-    definition.ts    # stores, i18n
-    window.tsx       # Panel, pills, themes, settings, commands
-    main.ts          # MenubarItem (View / Help)
-    *.tsx            # tab views
-dist/gui-experimental.cjs
+  options.ts         # Plugin options (hostname/port/url/contributeServer)
+  rpc.ts             # DashboardRpc contract (overview/agents/context/hooks/health/config)
+gui/                 # Rune desktop UI (id oh-my-rune, contract 1.22, no build step)
+  plugin.toml
+  init.js            # window half: panel, settings, themes, command
+  panel.js           # tab strip + Agents/Hooks/Info
+  context.js         # Context tab (usage / breakdown / health)
+  jobs.js            # Jobs tab (REST: job list + automations)
+  stats.js           # Stats tab (REST: session stats)
+  themes.js          # AddTheme ports of the Oh My GUI themes
+  rpc.js             # DashboardRpc HTTP helper
+  format.js
+  locales/en.json
 ```
 
 ## Publishing

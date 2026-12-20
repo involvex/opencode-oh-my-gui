@@ -14,6 +14,6 @@
 		"allowJs": true,
 		"resolveJsonModule": true
 	},
-	"include": ["src/**/*", "dev.ts", "src/gui/**/*"],
+	"include": ["src/**/*", "dev.ts"],
 	"exclude": ["node_modules"]
 }

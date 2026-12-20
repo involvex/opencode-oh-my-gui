@@ -1,0 +1,97 @@
+#:schema https://raw.githubusercontent.com/anomalyco/opencode/dev/packages/desktop/plugins/plugin.schema.json
+id = "oh-my-rune"
+name = "Oh My Rune"
+version = "0.0.3"
+contract = "1.22"
+description = "Rune side panel and settings for the @involvex/oh-my-gui server plugin"
+authors = ["involvex"]
+license = "MIT"
+homepage = "https://github.com/involvex/opencode-oh-my-gui"
+
+[[stores]]
+name = "show-context"
+scope = "global"
+
+[[stores]]
+name = "show-agents"
+scope = "global"
+
+[[stores]]
+name = "show-hooks"
+scope = "global"
+
+[[stores]]
+name = "show-info"
+scope = "global"
+
+[[stores]]
+name = "show-jobs"
+scope = "global"
+
+[[stores]]
+name = "show-stats"
+scope = "global"
+
+[[stores]]
+name = "auto-open"
+scope = "global"
+
+[[stores]]
+name = "hooks-limit"
+scope = "global"
+
+[[stores]]
+name = "stats-range"
+scope = "global"
+
+[[stores]]
+name = "active-tab"
+scope = "session"
+
+[[settings_search]]
+id = "auto-open"
+page = "oh-my-rune"
+title = "Auto-open panel on new sessions"
+keywords = "panel open session dashboard"
+
+[[settings_search]]
+id = "show-context"
+page = "oh-my-rune"
+title = "Show Context tab"
+keywords = "tokens context usage"
+
+[[settings_search]]
+id = "show-agents"
+page = "oh-my-rune"
+title = "Show Agents tab"
+keywords = "agents models tools"
+
+[[settings_search]]
+id = "show-hooks"
+page = "oh-my-rune"
+title = "Show Hooks tab"
+keywords = "hooks events log"
+
+[[settings_search]]
+id = "show-info"
+page = "oh-my-rune"
+title = "Show Info tab"
+keywords = "overview health info"
+
+[[settings_search]]
+id = "show-jobs"
+page = "oh-my-rune"
+title = "Show Jobs tab"
+keywords = "jobs background"
+
+[[settings_search]]
+id = "show-stats"
+page = "oh-my-rune"
+title = "Show Stats tab"
+keywords = "stats usage cost"
+
+[[settings_search]]
+id = "stats-range"
+page = "oh-my-rune"
+title = "Stats range"
+keywords = "stats range today 7d 30d"
